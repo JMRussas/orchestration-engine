@@ -14,7 +14,7 @@ from fastapi import Depends, FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
+from backend.frontend import FrontendFiles
 from slowapi.errors import RateLimitExceeded
 
 from backend.config import CORS_ORIGINS, DB_PATH, PROJECT_ROOT, validate_config
@@ -261,4 +261,4 @@ app.include_router(events_router, prefix="/api")
 # Serve frontend build if available
 frontend_dist = PROJECT_ROOT / "frontend" / "dist"
 if frontend_dist.exists():
-    app.mount("/", StaticFiles(directory=str(frontend_dist), html=True), name="frontend")
+    app.mount("/", FrontendFiles(directory=str(frontend_dist), html=True), name="frontend")

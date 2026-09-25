@@ -1,5 +1,9 @@
 # Orchestration Engine
 
+[![CI](https://github.com/JMRussas/orchestration-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/JMRussas/orchestration-engine/actions/workflows/ci.yml)
+
+**[Engineering case study](docs/case-study.md)** — decisions, failure analysis, verification, and limits.
+
 > **Status: Prototype / Active Development**
 > APIs, database schemas, and behavior may change without notice.
 
@@ -7,9 +11,13 @@ An AI task runner: you describe what you want, it generates a structured plan, y
 
 It's built for workflows where "agent magic" isn't acceptable — you want the plan explicit, execution traceable, and spend controllable.
 
-## What Makes It Different
+**[Application walkthrough](docs/demo.md)**
 
-Most AI coding tools behave like a single-threaded chat. This engine:
+[![Application preview: illustrative plan, no model run](docs/media/plan.png)](docs/demo.md)
+
+## Design
+
+The engine makes the following mechanisms explicit:
 
 - **Decomposes requirements into a task graph** (with cycle detection)
 - **Routes each task to the cheapest capable tier** (local Ollama → Haiku → Sonnet)
@@ -64,7 +72,7 @@ Each task routes to the cheapest model that can handle it:
 
 ### Budget System
 
-- **Reserve before execute** — TOCTOU-safe reservation prevents overspend under concurrency
+- **Reserve before execute** — process-local locking coordinates estimated reservations across concurrent tasks. This is not a cross-process or provider-enforced spending cap.
 - **Three-tier limits** — Daily, monthly, and per-project caps
 - **Per-round checks** — Mid-tool-loop budget verification with graceful partial results
 - **Full cost tracking** — Every API call recorded with provider, model, tokens, and USD cost
@@ -94,17 +102,6 @@ Tools are Python classes registered via an injectable `ToolRegistry`. Each task 
 | `local_llm` | Free local inference via Ollama (drafts, summaries, sub-tasks) |
 | `generate_image` | Image generation via ComfyUI workflow submission + polling |
 | `read_file` / `write_file` | Sandboxed file I/O scoped to project workspace |
-
-## Comparison
-
-| | Orchestration Engine | CrewAI | AutoGen | LangGraph |
-|---|---|---|---|---|
-| **Plan review** | Explicit approve/edit before execution | No plan stage | No plan stage | User-defined graph, no approval step |
-| **Execution model** | DAG with waves, parallel workers, retries | Sequential/hierarchical agents | Multi-agent conversation | State machine graph |
-| **Cost control** | Per-task model routing, budget reservation, 3-tier limits | Manual per-agent | Manual per-agent | Manual |
-| **Observability** | Real-time SSE, per-task cost, event replay | Callbacks | Print-based logging | LangSmith integration |
-| **Knowledge sharing** | Auto-extracted findings injected into subsequent tasks | Shared memory (manual) | Shared context (manual) | State passing (manual) |
-| **Infrastructure** | SQLite + Ollama, no cloud DB, self-hosted | Cloud APIs | Cloud APIs | Cloud APIs + LangSmith |
 
 ## Best Fit
 
@@ -161,12 +158,12 @@ docker run -p 5200:5200 \
 ### Tests
 
 ```bash
-# Backend (443 tests, 86% coverage)
+# Backend tests and coverage
 pip install -r requirements-dev.txt
 python -m pytest tests/                     # all tests
 python -m pytest tests/ --cov=backend       # with coverage
 
-# Frontend (135 tests)
+# Frontend tests
 cd frontend && npm test
 ```
 
