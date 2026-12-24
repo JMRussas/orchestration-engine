@@ -141,6 +141,6 @@ pytest, pytest-asyncio, pytest-cov
 
 - Python 3.11+, Node.js 18+
 - ANTHROPIC_API_KEY env var required
-- Ollama at localhost:11434 and 192.168.1.164:11434
-- ComfyUI at localhost:8188 and 192.168.1.164:8188
+- Ollama at localhost:11434 (additional hosts via config)
+- ComfyUI at localhost:8188
 - RAG DBs at noz-rag/data/ and verse-rag/data/
